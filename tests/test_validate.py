@@ -97,11 +97,22 @@ class LandlineTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertIn("10", result.reason)
 
-    def test_the_ten_digit_prefix_that_looks_like_a_mobile_is_a_landline(self):
-        result = validate("05541234567")
+    def test_a_sharqia_number_is_ten_digits(self):
+        result = validate("0554123456")
         self.assertTrue(result.ok)
         self.assertEqual(result.kind, "landline")
-        self.assertEqual(result.area, "10th of Ramadan")
+        self.assertIn("Sharqia", result.area)
+        self.assertEqual(result.formatted, "055 412 3456")
+
+    def test_a_sharqia_number_with_eleven_digits_is_refused_with_the_length_it_needs(self):
+        result = validate("05541234567")
+        self.assertFalse(result.ok)
+        self.assertIn("10", result.reason)
+
+    def test_015_is_a_mobile_prefix_and_no_longer_an_area_code(self):
+        result = validate("0151234567")
+        self.assertFalse(result.ok)
+        self.assertIn("11", result.reason)
 
 
 class ServiceNumberTests(unittest.TestCase):
