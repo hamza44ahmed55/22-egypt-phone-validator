@@ -40,7 +40,7 @@ const words = {
     serviceSummary: (count) => `الشرطة 122، الإسعاف 123، المطافي 180، و${count - 3} غيرهم: أرقام حقيقية ومش أرقام ناس`,
     sourceLead: "المصدر، ومقروء في",
     notes: [
-      ["الطول بيحسم.", "015 بادئة موبايل (We) وكود منطقة (العاشر من رمضان) في نفس الوقت. 015 وتمانية أرقام موبايل، و015 وسبعة أرقام أرضي. الفحص بيقرأ الطول قبل ما يحكم."],
+      ["الطول والبادئة مع بعض.", "عشرة أرقام صح لرقم أرضي في القاهرة (0223456789) وغلط للموبايل (0101234567 ناقص رقم)، فالفحص بيعد الأرقام قبل ما يحكم. والبادئات نفسها بتتغير: العاشر من رمضان كان 015 وبقى 055 سنة 2017، عشان كده الخطة متسجلة بمصدرها وتاريخها."],
       ["مفيش تخمين.", "لو الرقم ناقص رقم، مفيش طريقة تعرف الرقم الناقص فين، فالأداة بتقول الطول الغلط وما تقترحش تصحيح. لو الرقم موبايل من غير الصفر، التصحيح واحد بس فبتقوله."],
       ["أرقام الخدمات مش أرقام ناس.", "122 و123 و180 أرقام حقيقية، ومش أرقام تستقبل رسالة. الفحص بيسميها بدل ما يقول غير صالح."],
       ["الاختبارات اتكتبت الأول.", "كل سلوك في الأداة ليه اختبار اتكتب قبل الكود وشافه فشل. سجل الفشل الأول محفوظ في المستودع."],
@@ -82,7 +82,7 @@ const words = {
     serviceSummary: (count) => `Police 122, Ambulance 123, Fire 180, and ${count - 3} more: real numbers, none of them a person`,
     sourceLead: "Source, read on",
     notes: [
-      ["Length settles it.", "015 is both a mobile prefix (We) and an area code (10th of Ramadan). 015 with eight digits is a mobile; 015 with seven is a landline. The check reads the length before it decides."],
+      ["Length and prefix together.", "Ten digits is right for a Cairo landline (0223456789) and one digit short for a mobile (0101234567), so the check counts before it judges. Prefixes move too: 10th of Ramadan was 015 and became 055 in 2017, which is why the plan carries its source and the date it was read."],
       ["Nothing is guessed.", "A missing digit could be missing anywhere, so the tool says the length is wrong and suggests nothing. A mobile typed without its 0 has exactly one fix, so it says what it is."],
       ["Service numbers are not people.", "122, 123 and 180 are real numbers and none of them can receive a message. The check names them instead of calling them invalid."],
       ["The tests came first.", "Every behaviour here has a test written before the code and watched to fail. The first failing run is kept in the repository."],
@@ -97,7 +97,14 @@ function el(tag, className, text) {
   return node;
 }
 
-const CHIPS = ["01012345678", "0223456789", "034567890", "1012345678", "0101234567", "٠١٢١٢٣٤٥٦٧٨", "122", "05541234567"];
+const CHIPS = ["01012345678", "0223456789", "034567890", "1012345678", "0101234567", "٠١٢١٢٣٤٥٦٧٨", "122", "0554123456"];
+
+// The area name in the language the page is showing: the plan carries both,
+// because a Latin name inside an Arabic sentence reorders at phone width.
+function areaLabel(result) {
+  if (state.lang === "ar" && plan.areaNamesAr[result.code]) return plan.areaNamesAr[result.code];
+  return result.area;
+}
 
 function reasonText(t, result) {
   switch (result.reasonKey) {
@@ -114,7 +121,7 @@ function reasonText(t, result) {
     case "mobile_length":
       return t.badMobileLength(result.actual);
     case "landline_length":
-      return t.badLandlineLength(result.detail.replace(/^0/, ""), result.area, result.expected, result.actual);
+      return t.badLandlineLength(result.detail.replace(/^0/, ""), areaLabel(result), result.expected, result.actual);
     default:
       return t.badUnknown(result.actual, result.prefix);
   }
@@ -170,7 +177,17 @@ function render() {
   serviceRow.append(el("td", "", t.serviceSummary(Object.keys(plan.service).length)));
   rows.append(serviceRow);
 
-  document.getElementById("source").textContent = `${plan.source}, read ${plan.read} · ${plan.url}`;
+  const source = document.getElementById("source");
+  source.textContent = `${plan.source}, read ${plan.read} · ${plan.url}`;
+  if (plan.also) {
+    let also = document.getElementById("source-also");
+    if (!also) {
+      also = el("p", "source");
+      also.id = "source-also";
+      source.after(also);
+    }
+    also.textContent = `${plan.also} · ${plan.alsoUrl}`;
+  }
 
   const notes = document.getElementById("notes");
   notes.textContent = "";
@@ -194,7 +211,7 @@ function draw() {
   headline.textContent = result.ok
     ? result.kind === "mobile"
       ? t.okMobile(result.operator)
-      : t.okLandline(result.area)
+      : t.okLandline(areaLabel(result))
     : reasonText(t, result);
   box.append(headline);
   if (result.ok) {
