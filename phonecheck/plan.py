@@ -3,8 +3,14 @@
 A phone validator is only as good as its list of prefixes, so the list is data
 with a source and a date rather than something guessed at. The mobile prefixes
 and the area codes below are the ones on the Wikipedia article for telephone
-numbers in Egypt, read on 2026-12-29; the article in turn cites the regulator,
+numbers in Egypt, read on 2026-12-30; the article in turn cites the regulator,
 the National Telecommunications Regulatory Authority.
+
+The regulator's own filing with the ITU is the stronger source for one entry and
+is cited next to it: 10th of Ramadan City moved from the area code 15 to 55 in
+2017, so 015 is a mobile prefix only. Wikipedia still lists both codes for the
+city, and the ITU document still carries the old 15 row in a table it did not
+update, but the same document says in words that the prefix changed.
 """
 
 from __future__ import annotations
@@ -13,7 +19,12 @@ SOURCE = {
     "what": "mobile prefixes, area codes and the emergency and service numbers",
     "source": "Wikipedia, Telephone numbers in Egypt (citing the National Telecommunications Regulatory Authority)",
     "url": "https://en.wikipedia.org/wiki/Telephone_numbers_in_Egypt",
-    "read": "2026-12-29",
+    "also": (
+        "the regulator's own filing with the ITU, NTRA communication of 10.IX.2017, which moved "
+        "10th of Ramadan City from the area code 15 to 55: "
+        "https://www.itu.int/dms_pub/itu-t/oth/02/02/T020200003E0004PDFE.pdf"
+    ),
+    "read": "2026-12-30",
 }
 
 COUNTRY_CODE = "20"
@@ -34,14 +45,13 @@ AREAS = {
     "2": ("Cairo, Giza and Qalyubia", 8),
     "3": ("Alexandria", 7),
     "13": ("Benha", 7),
-    "15": ("10th of Ramadan", 7),
     "40": ("Gharbia", 7),
     "45": ("Damanhur", 7),
     "46": ("Marsa Matruh", 7),
     "47": ("Kafr El Sheikh", 7),
     "48": ("Monufia (Shibin El Kom)", 7),
     "50": ("Mansoura", 7),
-    "55": ("Zagazig", 7),
+    "55": ("Al Sharqia (Zagazig and 10th of Ramadan)", 7),
     "57": ("Damietta", 7),
     "62": ("Suez", 7),
     "64": ("Ismailia", 7),
@@ -58,7 +68,6 @@ AREAS = {
     "95": ("Luxor", 7),
     "96": ("Qena", 7),
     "97": ("Aswan", 7),
-    "554": ("10th of Ramadan", 7),
 }
 
 # Numbers that are real and are not somebody's phone. A form that accepts 122 as
@@ -78,11 +87,6 @@ SERVICE_NUMBERS = {
     "145": "Railway Police",
     "108": "Cybercrime",
 }
-
-# 15 is both a mobile prefix (We) and an area code (10th of Ramadan), so length
-# decides: 015 plus eight digits is a mobile, 015 plus seven is a landline.
-SHARED_PREFIXES = ("15",)
-
 
 def mobile_operator(prefix: str) -> str | None:
     return MOBILE_PREFIXES.get(prefix)
@@ -108,4 +112,5 @@ def describe() -> list[str]:
         lines.append(f"  0{code} {name}: {digits} subscriber digits, {1 + len(code) + digits} in all")
     lines.append("service numbers: " + ", ".join(f"{number} {name}" for number, name in SERVICE_NUMBERS.items()))
     lines.append(f"source: {SOURCE['source']} ({SOURCE['url']}), read {SOURCE['read']}")
+    lines.append(f"also: {SOURCE['also']}")
     return lines
