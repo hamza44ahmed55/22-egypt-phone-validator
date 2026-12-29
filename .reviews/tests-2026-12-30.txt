@@ -1,0 +1,55 @@
+run: 2026-12-29 23:40 UTC  (after the 10th of Ramadan correction)
+python: Python 3.10.12
+
+== python tests
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 0.005s
+
+OK
+
+== browser engine checks
+browser engine: 19 checks passed
+
+== the corrected numbers
+0554123456 is a landline number on Al Sharqia (Zagazig and 10th of Ramadan).
+  national      0554123456
+  international +20554123456
+  to read it    055 412 3456
+05541234567 is not a number that can receive a message.
+  055 is Al Sharqia (Zagazig and 10th of Ramadan), which has 7 digits after the area code, so 10 in all; this has 11
+0151234567 is not a number that can receive a message.
+  a mobile number has 11 digits: 0, the operator prefix, then eight digits; this has 10
+
+== ten digits: a Cairo landline and a mobile one short
+0223456789 is a landline number on Cairo, Giza and Qalyubia.
+  national      0223456789
+  international +20223456789
+  to read it    02 2345 6789
+0101234567 is not a number that can receive a message.
+  a mobile number has 11 digits: 0, the operator prefix, then eight digits; this has 10
+
+== the plan, with both sources
+  097 Aswan: 7 subscriber digits, 10 in all
+  02 Cairo, Giza and Qalyubia: 8 subscriber digits, 10 in all
+  03 Alexandria: 7 subscriber digits, 9 in all
+service numbers: 122 Police, 123 Ambulance, 180 Fire brigade, 121 Electricity enquiries, 129 Petrogas, gas supply, 125 Water complaints, 175 Sanitation, 115 Citizens' reports, 128 Ministry of Interior enquiries, 13 Security Directorate, 126 Tourism Police, 145 Railway Police, 108 Cybercrime
+source: Wikipedia, Telephone numbers in Egypt (citing the National Telecommunications Regulatory Authority) (https://en.wikipedia.org/wiki/Telephone_numbers_in_Egypt), read 2026-12-30
+also: the regulator's own filing with the ITU, NTRA communication of 10.IX.2017, which moved 10th of Ramadan City from the area code 15 to 55: https://www.itu.int/dms_pub/itu-t/oth/02/02/T020200003E0004PDFE.pdf
+
+== a column from a file
+7 rows · 3 mobile · 2 landline · 1 service · 1 invalid · 5 usable
+
+  line 3: 0101234567
+    a mobile number has 11 digits: 0, the operator prefix, then eight digits; this has 10
+  line 6: 122
+    122 is the Police number, not a number that can receive a message
+exit=1
+line,typed,ok,kind,national,e164,operator_or_area,reason,suggested
+2,01012345678,yes,mobile,01012345678,+201012345678,Vodafone,,
+3,0101234567,no,invalid,0101234567,,,"a mobile number has 11 digits: 0, the operator prefix, then eight digits; this has 10",
+4,'+20 101 234 5678,yes,mobile,01012345678,+201012345678,Vodafone,,
+5,٠١٢١٢٣٤٥٦٧٨,yes,mobile,01212345678,+201212345678,Orange,,
+6,122,no,service,122,,,"122 is the Police number, not a number that can receive a message",
+7,0554123456,yes,landline,0554123456,+20554123456,Al Sharqia (Zagazig and 10th of Ramadan),,
+8,0131234567,yes,landline,0131234567,+20131234567,Benha,,
