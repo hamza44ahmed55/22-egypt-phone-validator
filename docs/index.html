@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدقق أرقام الموبايل · Egyptian phone numbers</title>
+<style>
+  :root { --ink:#1c1b1a; --muted:#6b6660; --line:#e2ddd6; --paper:#fbf9f6; --card:#fff;
+          --accent:#1f6f5c; --soft:#eaf3ef; --bad:#8f2f2f; --badsoft:#fbeaea; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font:16px/1.65 "Segoe UI", system-ui, -apple-system, "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif;
+    -webkit-text-size-adjust:100%; }
+  main { max-width:620px; margin:0 auto; padding:18px 16px 40px; }
+  header { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; }
+  h1 { font-size:1.35rem; line-height:1.3; margin:0 0 6px; }
+  header p { margin:0; color:var(--muted); font-size:.95rem; }
+  #lang { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:6px 12px; font:inherit; font-size:.85rem; cursor:pointer; }
+  #lang:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
+  h2 { font-size:1rem; margin:0 0 8px; }
+  .cap { color:var(--muted); font-size:.8rem; margin:0 0 10px; }
+  input[type=text] { width:100%; border:1px solid var(--line); border-radius:10px; background:var(--paper);
+    padding:11px 12px; font:inherit; font-size:1.02rem; color:var(--ink); direction:ltr; text-align:left; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 0; }
+  .chips button { border:1px solid var(--line); background:var(--paper); color:var(--muted);
+    border-radius:999px; padding:5px 10px; font:inherit; font-size:.76rem; cursor:pointer; direction:ltr; }
+  .chips button:hover { border-color:var(--accent); color:var(--accent); }
+  #verdict { margin-top:14px; border-radius:12px; padding:12px; background:var(--soft); }
+  #verdict.bad { background:var(--badsoft); }
+  #verdict .headline { font-size:.98rem; margin:0 0 6px; font-weight:600; }
+  #verdict.bad .headline { color:var(--bad); }
+  #verdict .line { font-size:.85rem; color:var(--muted); margin:2px 0; }
+  .num { direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; font-family:ui-monospace, "Cascadia Mono", monospace; font-size:.84rem; }
+  #suggest { margin-top:8px; font-size:.9rem; }
+  #suggest button { border:1px solid var(--accent); background:var(--card); color:var(--accent);
+    border-radius:8px; padding:5px 9px; font:inherit; font-size:.82rem; cursor:pointer; direction:ltr; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; table-layout:fixed; }
+  #plan-rows td:nth-child(1), #th-kind { width:20%; }
+  #plan-rows td:nth-child(2), #th-prefix { width:28%; }
+  #plan-rows td:nth-child(3), #th-who { width:52%; }
+  #plan-rows td:nth-child(2), #th-prefix { border-inline-end:1px solid var(--line); padding-inline-end:8px; }
+  #plan-rows td:nth-child(3) { padding-inline-start:8px; }
+  th, td { text-align:start; padding:5px 4px; border-top:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:.74rem; }
+  tr:first-child th { border-top:0; }
+  td.n { direction:ltr; unicode-bidi:isolate; font-family:ui-monospace, "Cascadia Mono", monospace; font-size:.76rem; }
+  ul.notes { margin:0; padding-inline-start:18px; font-size:.9rem; color:var(--muted); }
+  ul.notes li { padding:0 0 8px; }
+  ul.notes b { color:var(--ink); font-weight:600; }
+  .source { font-size:.76rem; color:var(--muted); margin:8px 0 0; direction:ltr; text-align:start; overflow-wrap:anywhere; }
+  footer { margin-top:18px; text-align:center; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="title">مدقق أرقام الموبايل</h1>
+      <p id="subtitle">اكتب رقم مصري وشوف هو إيه، ولا إيه الغلط فيه بالظبط، ولا التصحيح لو كان فيه تصحيح واحد بس.</p>
+    </div>
+    <button id="lang" type="button" aria-label="English">EN</button>
+  </header>
+
+  <section>
+    <h2 id="try-heading">جرّب رقم</h2>
+    <input id="number" type="text" inputmode="tel" autocomplete="off" spellcheck="false" aria-label="number">
+    <div class="chips" id="chips"></div>
+    <div id="verdict" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2 id="plan-heading">الخطة اللي بيتحقق عليها</h2>
+    <table>
+      <thead><tr><th id="th-kind"></th><th id="th-prefix"></th><th id="th-who"></th></tr></thead>
+      <tbody id="plan-rows"></tbody>
+    </table>
+    <p class="source" id="source"></p>
+  </section>
+
+  <section>
+    <h2 id="notes-heading">ليه الفحص بيقول السبب</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+
+  <section>
+    <h2 id="run-heading">شغّله</h2>
+    <p class="cap" id="run-note">بايثون بس، من غير أي مكتبة برّه.</p>
+    <pre style="direction:ltr;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:.76rem;line-height:1.7;margin:0">python3 run_phone_check.py check 01012345678
+python3 run_phone_check.py bulk examples/numbers-synthetic.csv
+python3 run_phone_check.py plan</pre>
+  </section>
+
+  <footer id="badge">المشروع 22 من 100</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
