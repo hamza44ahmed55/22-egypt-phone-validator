@@ -1,0 +1,85 @@
+run: 2026-12-29 03:31 UTC  (after the review pass)
+python: Python 3.10.12
+
+== python tests
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 0.007s
+
+OK
+
+== browser engine checks
+browser engine: 17 checks passed
+
+== the plan
+country code +20
+mobiles: 11 digits, starting 010 (Vodafone), 011 (Etisalat), 012 (Orange), 015 (We)
+landlines: 0, then the area code, then the subscriber number:
+  0554 10th of Ramadan: 7 subscriber digits, 11 in all
+  013 Benha: 7 subscriber digits, 10 in all
+  015 10th of Ramadan: 7 subscriber digits, 10 in all
+  040 Gharbia: 7 subscriber digits, 10 in all
+  045 Damanhur: 7 subscriber digits, 10 in all
+  046 Marsa Matruh: 7 subscriber digits, 10 in all
+  047 Kafr El Sheikh: 7 subscriber digits, 10 in all
+  048 Monufia (Shibin El Kom): 7 subscriber digits, 10 in all
+  050 Mansoura: 7 subscriber digits, 10 in all
+  055 Zagazig: 7 subscriber digits, 10 in all
+  057 Damietta: 7 subscriber digits, 10 in all
+  062 Suez: 7 subscriber digits, 10 in all
+  064 Ismailia: 7 subscriber digits, 10 in all
+  065 Red Sea: 7 subscriber digits, 10 in all
+  066 Port Said: 7 subscriber digits, 10 in all
+  068 Arish: 7 subscriber digits, 10 in all
+  069 El Tor: 7 subscriber digits, 10 in all
+  082 Beni Suef: 7 subscriber digits, 10 in all
+  084 Faiyum: 7 subscriber digits, 10 in all
+  086 Minya: 7 subscriber digits, 10 in all
+  088 Asyut: 7 subscriber digits, 10 in all
+  092 New Valley: 7 subscriber digits, 10 in all
+  093 Sohag: 7 subscriber digits, 10 in all
+  095 Luxor: 7 subscriber digits, 10 in all
+  096 Qena: 7 subscriber digits, 10 in all
+  097 Aswan: 7 subscriber digits, 10 in all
+  02 Cairo, Giza and Qalyubia: 8 subscriber digits, 10 in all
+  03 Alexandria: 7 subscriber digits, 9 in all
+service numbers: 122 Police, 123 Ambulance, 180 Fire brigade, 121 Electricity enquiries, 129 Petrogas, gas supply, 125 Water complaints, 175 Sanitation, 115 Citizens' reports, 128 Ministry of Interior enquiries, 13 Security Directorate, 126 Tourism Police, 145 Railway Police, 108 Cybercrime
+source: Wikipedia, Telephone numbers in Egypt (citing the National Telecommunications Regulatory Authority) (https://en.wikipedia.org/wiki/Telephone_numbers_in_Egypt), read 2026-12-29
+
+== a good number
+01012345678 is a mobile number on Vodafone.
+  national      01012345678
+  international +201012345678
+  to read it    0101 234 5678
+exit=0
+
+== a bad number, with the suggestion
+1012345678 is not a number that can receive a message.
+  a mobile number starts with 0 and has 11 digits; this looks like one without the 0
+  did you mean 01012345678?
+exit=1
+
+== the two bugs the local pass found
++20 3 456 7890 is a landline number on Alexandria.
+  national      034567890
+  international +2034567890
+  to read it    03 456 7890
+01012345678 ext 5 is not a number that can receive a message.
+  contains something that is not a digit: 'ext'
+
+== a column from a file
+7 rows · 3 mobile · 2 landline · 1 service · 1 invalid · 5 usable
+
+  line 3: 0101234567
+    a mobile number has 11 digits: 0, the operator prefix, then eight digits; this has 10
+  line 6: 122
+    122 is the Police number, not a number that can receive a message
+exit=1
+line,typed,ok,kind,national,e164,operator_or_area,reason,suggested
+2,01012345678,yes,mobile,01012345678,+201012345678,Vodafone,,
+3,0101234567,no,invalid,0101234567,,,"a mobile number has 11 digits: 0, the operator prefix, then eight digits; this has 10",
+4,'+20 101 234 5678,yes,mobile,01012345678,+201012345678,Vodafone,,
+5,٠١٢١٢٣٤٥٦٧٨,yes,mobile,01212345678,+201212345678,Orange,,
+6,122,no,service,122,,,"122 is the Police number, not a number that can receive a message",
+7,05541234567,yes,landline,05541234567,+205541234567,10th of Ramadan,,
+8,0131234567,yes,landline,0131234567,+20131234567,Benha,,
