@@ -56,6 +56,7 @@ export function validate(text) {
           national,
           reasonKey: "landline_length",
           detail: `0${code}`,
+          code,
           area: name,
           expected,
           actual: national.length,
@@ -68,6 +69,7 @@ export function validate(text) {
         national,
         e164: `+${plan.countryCode}${national.slice(1)}`,
         formatted: `0${code} ${subscriber.slice(0, -4)} ${subscriber.slice(-4)}`,
+        code,
         area: name,
       };
     }
