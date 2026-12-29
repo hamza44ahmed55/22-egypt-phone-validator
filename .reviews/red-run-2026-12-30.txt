@@ -1,0 +1,30 @@
+red run: 2026-12-29 23:37 UTC - the three new tests, before phonecheck/plan.py was touched
+..................F.FF.......................
+======================================================================
+FAIL: test_015_is_a_mobile_prefix_and_no_longer_an_area_code (tests.test_validate.LandlineTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/downloads/22-egypt-phone-validator/tests/test_validate.py", line 114, in test_015_is_a_mobile_prefix_and_no_longer_an_area_code
+    self.assertFalse(result.ok)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_a_sharqia_number_is_ten_digits (tests.test_validate.LandlineTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/downloads/22-egypt-phone-validator/tests/test_validate.py", line 102, in test_a_sharqia_number_is_ten_digits
+    self.assertTrue(result.ok)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_a_sharqia_number_with_eleven_digits_is_refused_with_the_length_it_needs (tests.test_validate.LandlineTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/downloads/22-egypt-phone-validator/tests/test_validate.py", line 109, in test_a_sharqia_number_with_eleven_digits_is_refused_with_the_length_it_needs
+    self.assertFalse(result.ok)
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 45 tests in 0.006s
+
+FAILED (failures=3)
