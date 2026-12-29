@@ -70,13 +70,25 @@ function check(name, run) {
     assert.equal(validate("034567890").formatted, "03 456 7890");
   });
 
-  check("015 with seven digits is a landline and with eight is a mobile", () => {
-    const landline = validate("0151234567");
-    assert.ok(landline.ok);
-    assert.equal(landline.kind, "landline");
-    assert.equal(landline.area, "10th of Ramadan");
-    const mobile = validate("01512345678");
-    assert.equal(mobile.kind, "mobile");
+  check("ten digits is a Cairo landline and a mobile one digit short", () => {
+    assert.equal(validate("0223456789").kind, "landline");
+    assert.equal(validate("0101234567").reasonKey, "mobile_length");
+  });
+
+  check("015 is a mobile prefix and no longer an area code", () => {
+    assert.equal(validate("0151234567").reasonKey, "mobile_length");
+    assert.equal(validate("01512345678").kind, "mobile");
+  });
+
+  check("a Sharqia number is ten digits, not eleven", () => {
+    const good = validate("0554123456");
+    assert.ok(good.ok);
+    assert.equal(good.kind, "landline");
+    assert.equal(good.formatted, "055 412 3456");
+    const long = validate("05541234567");
+    assert.equal(long.reasonKey, "landline_length");
+    assert.equal(long.expected, 10);
+    assert.equal(long.actual, 11);
   });
 
   check("a mobile without its zero is corrected, once", () => {
@@ -117,7 +129,7 @@ function check(name, run) {
 
   check("the page's plan matches the tool's", () => {
     const python = fs.readFileSync(path.join(__dirname, "..", "phonecheck", "plan.py"), "utf8");
-    const serviceBlock = python.slice(python.indexOf("SERVICE_NUMBERS"), python.indexOf("SHARED_PREFIXES"));
+    const serviceBlock = python.slice(python.indexOf("SERVICE_NUMBERS"), python.indexOf("def mobile_operator"));
     for (const prefix of Object.keys(plan.mobilePrefixes)) {
       assert.ok(python.includes(`"${prefix}":`), `mobile prefix ${prefix} missing from plan.py`);
     }
