@@ -52,9 +52,11 @@ is not, `2` the file could not be read.
 - **A number that is a real service number is named**: 122 is the police, 123 the
   ambulance, 180 the fire brigade, and ten more. They are not contact numbers and
   the check says so instead of calling them invalid.
-- **Length decides where a prefix is ambiguous.** 015 is the We mobile prefix and
-  also the area code for 10th of Ramadan: 015 with eight more digits is a mobile,
-  with seven it is a landline.
+- **Length and prefix decide together.** Ten digits is a whole Cairo landline
+  (`0223456789`) and a mobile with a digit missing (`0101234567`), so the check
+  reads the prefix before it counts. Prefixes move as well: 10th of Ramadan City
+  was on 015 and moved to 055 in 2017, so 015 is a mobile prefix only and a
+  ten-digit number starting 015 is refused as a mobile one digit short.
 - **A file is read, never guessed at.** A missing column is named, a row with more
   cells than the header is refused with its line number, and text that came out of
   the file is written into the report with a leading apostrophe when it starts
@@ -62,12 +64,22 @@ is not, `2` the file could not be read.
 
 ## The plan is data with a source
 
-The mobile prefixes (010 Vodafone, 011 Etisalat, 012 Orange, 015 We), the 28 area
+The mobile prefixes (010 Vodafone, 011 Etisalat, 012 Orange, 015 We), the 26 area
 codes and the service numbers are in `phonecheck/plan.py` with the source and the
 date they were read: the Wikipedia article on telephone numbers in Egypt, which
 cites the regulator, the National Telecommunications Regulatory Authority, read
-on 2026-12-29. `run_phone_check.py plan` prints the whole plan with that source,
-so the list can be argued with instead of trusted.
+on 2026-12-30. Where the regulator's own filing says something different from
+that article, the filing wins and is cited next to the entry: the NTRA
+communication of 10.IX.2017 to the ITU moved 10th of Ramadan City from the area
+code 15 to 55, so 015 is not a landline prefix here. `run_phone_check.py plan`
+prints the whole plan with both sources, so the list can be argued with instead
+of trusted.
+
+The first published version of this list read that city's number out of the
+Wikipedia table as a three-digit code, which made every real number there one
+digit too long: 0554123456 was refused and 05541234567 was accepted. It was
+corrected on 2026-12-30, test first, and `.reviews/red-run-2026-12-30.txt` is the
+run that showed it.
 
 ## What the tests bought, since this is the test-driven project
 
@@ -83,10 +95,10 @@ That order is what bought three things here:
   `validate("1012345678").suggested == "01012345678"` before there was a
   `validate` forced the return shape to be a result with a suggestion, not a
   boolean and not an exception.
-- **The awkward cases were found before the code could hide them.** 015 being
-  both a mobile prefix and an area code, and a service number that must not be
-  called invalid, were both written down as failing tests before the first line
-  of `validate.py`.
+- **The awkward cases were found before the code could hide them.** Ten digits
+  being a whole Cairo landline and a mobile one digit short, and a service number
+  that must not be called invalid, were both written down as failing tests before
+  the first line of `validate.py`.
 - **The refactor is safe to do later.** The rules live in `plan.py` and the
   answer in `validate.py`; when the plan changes, the tests say which behaviour
   moved.
@@ -98,8 +110,8 @@ without one of them going red.
 ## The tests
 
 ```bash
-python3 -m unittest discover -s tests -t .     # 43 tests
-node tests/test_validate_js.js                 # 17 checks on the page's own copy
+python3 -m unittest discover -s tests -t .     # 45 tests
+node tests/test_validate_js.js                 # 19 checks on the page's own copy
 ```
 
 ## What this is not
