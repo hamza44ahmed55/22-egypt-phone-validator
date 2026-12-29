@@ -12,6 +12,8 @@ length — so it can be checked against the published plan and answered with the
 reason. The same check is what a signup form, a mailing list import and a
 delivery app all need before they promise to send anything.
 
+**Live page:** https://hamza44ahmed55.github.io/22-egypt-phone-validator/
+
 ## What it does
 
 ```bash
